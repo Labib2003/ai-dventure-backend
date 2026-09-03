@@ -16,6 +16,8 @@ A working, demoable **agentic single-destination itinerary generator** (backend 
 
 <!-- the index — one line per closed ticket: enough to judge relevance, then zoom the link for the detail the ticket holds -->
 
+- [07 - Provider wiring](issues/07-provider-wiring.md) — Primary model `z-ai/glm-5.2:free` (tools+structured outputs+streaming), fallback `openrouter/free`; OpenAI SDK @ `/api/v1`, `json_schema` response_format (validate in code), accumulate tool_call deltas by index for SSE.
+
 ## Not yet specified
 
 - **SSE transport detail** — how the OpenRouter/OpenAI stream is bridged onto the SSE channel and aborted on client disconnect (settle after the event-schema decision).
