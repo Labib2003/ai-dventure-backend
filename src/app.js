@@ -7,6 +7,10 @@ import { travelConnectorRoutes } from './modules/travelConnectors/travelConnecto
 import { hotelRoutes } from './modules/hotels/hotel.routes.js';
 import { attractionRoutes } from './modules/attractions/attraction.routes.js';
 import { attractionConnectorRoutes } from './modules/attractionConnectors/attractionConnector.routes.js';
+import { restaurantRoutes } from './modules/restaurants/restaurant.routes.js';
+import { restaurantConnectorRoutes } from './modules/restaurantConnectors/restaurantConnector.routes.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
+import { itineraryRoutes } from './modules/itinerary/itinerary.routes.js';
 
 config();
 
@@ -20,6 +24,10 @@ app.use('/api/travel-connectors', travelConnectorRoutes);
 app.use('/api/hotels', hotelRoutes);
 app.use('/api/attractions', attractionRoutes);
 app.use('/api/attraction-connectors', attractionConnectorRoutes);
+app.use('/api/restaurants', restaurantRoutes);
+app.use('/api/restaurant-connectors', restaurantConnectorRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/itinerary', itineraryRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

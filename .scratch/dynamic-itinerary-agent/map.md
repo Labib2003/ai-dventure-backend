@@ -17,14 +17,15 @@ A working, demoable **agentic single-destination itinerary generator** (backend 
 <!-- the index — one line per closed ticket: enough to judge relevance, then zoom the link for the detail the ticket holds -->
 
 - [07 - Provider wiring](issues/07-provider-wiring.md) — Primary model `z-ai/glm-5.2:free` (tools+structured outputs+streaming), fallback `openrouter/free`; OpenAI SDK @ `/api/v1`, `json_schema` response_format (validate in code), accumulate tool_call deltas by index for SSE.
+- [01 - Tile the SSE state-event schema](issues/01-sse-state-event-schema.md) — Per-attempt events, stable `slotId` (one card per slot, swap on success), explicit terminal `complete`/`aborted` event, fixed envelope + typed payload, SSE arrival order is the ordering (no seq), human-readable `reason` for display. Stop slot added to the glossary.
 
 ## Not yet specified
 
-- **SSE transport detail** — how the OpenRouter/OpenAI stream is bridged onto the SSE channel and aborted on client disconnect (settle after the event-schema decision).
+- **SSE transport bridging** — now 09.
 - **Tag vocabulary evolution** — the exact fixed enum of visit tags grows as the seed data is extended; keep in sync with the suggestion tags ticket.
 - **Budget model** — how "within budget" is computed from hotel price + attraction entry fees + restaurant spend per day; currently hand-waved.
 - **Day-template granularity** — exact slot boundaries (meal windows vs. open morning/afternoon/evening) that the itinerary streamer follows.
-- **Error/edge states** — zero-candidate results, exhausted retries, no tags mapped; how the stream represents a "give up" gracefully.
+- **Error/edge states** — zero-candidate results, exhausted retries, no tags mapped; *when* the stream aborts (the `aborted` event shape is settled in 01). Conditions resolve with 03/04.
 
 ## Out of scope
 

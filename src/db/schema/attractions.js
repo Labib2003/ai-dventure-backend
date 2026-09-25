@@ -1,4 +1,5 @@
 import { pgTable, pgEnum, uuid, varchar, text, decimal, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 import { cities } from './cities.js';
 
 export const attractionCategoryEnum = pgEnum('attraction_category', [
@@ -24,6 +25,8 @@ export const attractions = pgTable('attractions', {
   entryFee: decimal('entry_fee', { precision: 10, scale: 2 }).notNull(),
   duration: varchar('duration', { length: 100 }).notNull(),
   imageUrl: text('image_url').notNull(),
+  suggestedFor: text('suggested_for').array().notNull().default(sql`'{}'::text[]`),
+  notSuggestedFor: text('not_suggested_for').array().notNull().default(sql`'{}'::text[]`),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

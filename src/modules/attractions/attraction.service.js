@@ -17,6 +17,8 @@ function mapAttraction(row) {
     entryFee: Number(row.entryFee),
     duration: row.duration,
     imageUrl: row.imageUrl,
+    suggestedFor: row.suggestedFor,
+    notSuggestedFor: row.notSuggestedFor,
   };
 }
 
@@ -41,6 +43,8 @@ const selectCols = {
   entryFee: attractions.entryFee,
   duration: attractions.duration,
   imageUrl: attractions.imageUrl,
+  suggestedFor: attractions.suggestedFor,
+  notSuggestedFor: attractions.notSuggestedFor,
   createdAt: attractions.createdAt,
   updatedAt: attractions.updatedAt,
 };
@@ -96,6 +100,8 @@ export const attractionService = {
         entryFee: data.entryFee,
         duration: data.duration,
         imageUrl: data.imageUrl,
+        suggestedFor: data.suggestedFor ?? [],
+        notSuggestedFor: data.notSuggestedFor ?? [],
       })
       .returning();
     return await this.getById(rows[0].id);
@@ -114,6 +120,8 @@ export const attractionService = {
     if (data.entryFee !== undefined) updateData.entryFee = data.entryFee;
     if (data.duration !== undefined) updateData.duration = data.duration;
     if (data.imageUrl !== undefined) updateData.imageUrl = data.imageUrl;
+    if (data.suggestedFor !== undefined) updateData.suggestedFor = data.suggestedFor;
+    if (data.notSuggestedFor !== undefined) updateData.notSuggestedFor = data.notSuggestedFor;
     updateData.updatedAt = new Date();
 
     const rows = await db

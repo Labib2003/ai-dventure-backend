@@ -9,7 +9,9 @@ function mapHotel(row) {
     city: row.city,
     name: row.name,
     category: row.category,
-    price: row.price,
+    price: Number(row.price),
+    suggestedFor: row.suggestedFor,
+    notSuggestedFor: row.notSuggestedFor,
   };
 }
 
@@ -27,6 +29,8 @@ const selectCols = {
   name: hotels.name,
   category: hotels.category,
   price: hotels.price,
+  suggestedFor: hotels.suggestedFor,
+  notSuggestedFor: hotels.notSuggestedFor,
   createdAt: hotels.createdAt,
   updatedAt: hotels.updatedAt,
 };
@@ -75,6 +79,8 @@ export const hotelService = {
         name: data.name,
         category: data.category,
         price: data.price,
+        suggestedFor: data.suggestedFor ?? [],
+        notSuggestedFor: data.notSuggestedFor ?? [],
       })
       .returning();
     return await this.getById(rows[0].id);
@@ -86,6 +92,8 @@ export const hotelService = {
     if (data.name !== undefined) updateData.name = data.name;
     if (data.category !== undefined) updateData.category = data.category;
     if (data.price !== undefined) updateData.price = data.price;
+    if (data.suggestedFor !== undefined) updateData.suggestedFor = data.suggestedFor;
+    if (data.notSuggestedFor !== undefined) updateData.notSuggestedFor = data.notSuggestedFor;
     updateData.updatedAt = new Date();
 
     const rows = await db
