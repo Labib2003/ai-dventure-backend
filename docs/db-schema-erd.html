@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ai-adventure · database ER diagram</title>
+    <meta
+      name="description"
+      content="Entity-relationship diagram for the ai-adventure PostgreSQL schema (src/db/schema), in crow's foot notation."
+    />
+    <style>
+      :root {
+        --void: #12111c;
+        --void-2: #171627;
+        --shell: #1d1c2c;
+        --shell-2: #232136;
+        --line: #302e45;
+        --ink: #e9e7f6;
+        --ink-dim: #a7a3c6;
+        --lavender: #b9b5f2;
+        --mint: #a5dcc6;
+        --peach: #f2c9a3;
+        --rose: #f0b6c8;
+        --butter: #eedfa4;
+        --paper: #fbfaf6;
+        --paper-ink: #1d1b33;
+        --paper-dim: #5b5878;
+        --sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+        --mono: "JetBrains Mono", "SF Mono", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        padding: 40px 20px 72px;
+        font-family: var(--sans);
+        font-size: 17px;
+        line-height: 1.65;
+        color: var(--ink);
+        background:
+          radial-gradient(1100px 620px at 12% -10%, #221f38 0%, transparent 60%),
+          radial-gradient(900px 520px at 92% 4%, #1d2436 0%, transparent 55%), var(--void);
+      }
+
+      code,
+      .mono {
+        font-family: var(--mono);
+        font-size: 0.88em;
+      }
+
+      .doc {
+        max-width: 210mm;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+      }
+
+      /* ---------- masthead (dark chrome, screen only) ---------- */
+
+      .masthead {
+        padding: 26px 30px 28px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: linear-gradient(168deg, var(--shell-2), var(--shell));
+        box-shadow: 0 22px 48px -30px rgba(0, 0, 0, 0.9);
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--lavender);
+      }
+
+      .masthead h1 {
+        margin: 0 0 10px;
+        font-size: 34px;
+        line-height: 1.18;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+      }
+
+      .lede {
+        margin: 0;
+        max-width: 62ch;
+        color: var(--ink-dim);
+        font-size: 17.5px;
+      }
+
+      .lede code {
+        color: var(--mint);
+      }
+
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 22px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .facts li {
+        padding: 7px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(185, 181, 242, 0.07);
+        font-size: 14px;
+        color: var(--ink-dim);
+      }
+
+      .facts b {
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---------- A4 sheets ---------- */
+
+      .page {
+        width: 210mm;
+        min-height: 297mm;
+        padding: 13mm 14mm;
+        display: flex;
+        flex-direction: column;
+        gap: 6mm;
+        border-radius: 8px;
+        background: var(--paper);
+        color: var(--paper-ink);
+        box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.85);
+      }
+
+      .page-head {
+        border-bottom: 1px solid #e4e0d6;
+        padding-bottom: 4mm;
+      }
+
+      .page-head h2 {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      .page-num {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        color: #8a86a8;
+        border: 1px solid #ded9cb;
+        border-radius: 6px;
+        padding: 2px 8px;
+        background: #f3f0e6;
+      }
+
+      .page-head p {
+        margin: 7px 0 0;
+        max-width: 88ch;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--paper-dim);
+      }
+
+      .page-head code {
+        color: #4b4a7d;
+      }
+
+      .paper {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+      }
+
+      .mermaid {
+        display: block;
+        width: 100%;
+        margin: 0;
+        text-align: center;
+        background: transparent;
+      }
+
+      .mermaid:not([data-processed]) {
+        color: transparent;
+        white-space: pre;
+      }
+
+      /* Mermaid sets an inline max-width; override it and cap the height too so
+         a sheet can never spill past A4, whatever the engine's layout decides.
+         The explicit width chain (.paper > .mermaid > svg) keeps the sizing out
+         of shrink-to-fit territory, so the clamp is deterministic. */
+      .paper svg {
+        width: 100%;
+        max-width: 100% !important;
+        max-height: 226mm;
+        height: auto;
+      }
+
+      .page-foot {
+        margin: 0;
+        padding-top: 3mm;
+        border-top: 1px solid #e4e0d6;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--paper-dim);
+      }
+
+      .page-foot b {
+        color: var(--paper-ink);
+      }
+
+      /* ---------- appendix ---------- */
+
+      .appendix {
+        padding: 30px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: linear-gradient(168deg, var(--shell-2), var(--shell));
+      }
+
+      .appendix h2 {
+        margin: 0 0 6px;
+        font-size: 24px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      .appendix h3 {
+        margin: 30px 0 10px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--lavender);
+      }
+
+      .appendix p {
+        margin: 0 0 12px;
+        max-width: 78ch;
+        color: var(--ink-dim);
+        font-size: 16px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14.5px;
+      }
+
+      caption {
+        text-align: left;
+        padding-bottom: 10px;
+        color: var(--ink-dim);
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+
+      th {
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-dim);
+      }
+
+      td code {
+        color: var(--mint);
+        white-space: nowrap;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+        margin: 0;
+        padding: 18px 20px;
+        list-style: none;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(185, 181, 242, 0.05);
+      }
+
+      .legend li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14.5px;
+        color: var(--ink-dim);
+      }
+
+      .legend .glyph {
+        font-family: var(--mono);
+        font-size: 17px;
+        color: var(--ink);
+      }
+
+      .legend b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .swatch {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        border-radius: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        margin-right: 2px;
+      }
+
+      ol.notes {
+        margin: 0;
+        padding-left: 22px;
+        color: var(--ink-dim);
+        font-size: 15.5px;
+      }
+
+      ol.notes li {
+        margin-bottom: 11px;
+      }
+
+      ol.notes b {
+        color: var(--ink);
+      }
+
+      ol.notes code {
+        color: var(--mint);
+      }
+
+      details {
+        margin: 0 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(0, 0, 0, 0.16);
+      }
+
+      summary {
+        padding: 13px 18px;
+        cursor: pointer;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      summary::marker {
+        color: var(--lavender);
+      }
+
+      details pre {
+        margin: 0;
+        padding: 0 18px 18px;
+        overflow-x: auto;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--ink-dim);
+      }
+
+      .colophon {
+        margin: 26px 0 0;
+        font-size: 13.5px;
+        color: #7d7a9c;
+      }
+
+      .fallback {
+        margin: 0;
+        padding: 14px 16px;
+        border: 1px dashed #6b5f4a;
+        border-radius: 10px;
+        background: #fdf6e6;
+        color: #6a4b1f;
+        font-size: 13.5px;
+      }
+
+      /* ---------- print: white A4, chrome off ---------- */
+
+      @page {
+        size: A4 portrait;
+        margin: 9mm;
+      }
+
+      @media print {
+        body {
+          padding: 0;
+          background: #fff;
+          color: #000;
+          font-size: 10.5pt;
+        }
+
+        .doc {
+          max-width: none;
+          gap: 0;
+        }
+
+        .masthead,
+        .appendix,
+        .colophon {
+          display: none;
+        }
+
+        .page {
+          width: auto;
+          min-height: 0;
+          padding: 0;
+          border-radius: 0;
+          box-shadow: none;
+          background: #fff;
+          break-after: page;
+          page-break-after: always;
+        }
+
+        .page:last-of-type {
+          break-after: auto;
+          page-break-after: auto;
+        }
+
+        .paper svg {
+          max-height: 224mm !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="doc">
+      <header class="masthead">
+        <p class="eyebrow">ai-adventure · data layer</p>
+        <h1>Entity–relationship diagram</h1>
+        <p class="lede">
+          Crow's-foot ERD of the PostgreSQL schema declared in <code>src/db/schema/</code> (Drizzle ORM,
+          <code>dialect: "postgresql"</code>). PK = primary key, FK = foreign key, UK = unique constraint;
+          all cardinalities are read off <code>notNull()</code> and <code>references()</code> in the schema, not
+          from live data.
+        </p>
+        <ul class="facts">
+          <li><b>8</b> tables</li>
+          <li><b>3</b> join tables</li>
+          <li><b>9</b> foreign keys</li>
+          <li><b>2</b> unique keys</li>
+          <li><b>3</b> enumerated domains</li>
+        </ul>
+      </header>
+
+      <!-- ============================ SHEET 1 ============================ -->
+      <section class="page" id="sheet-1">
+        <div class="page-head">
+          <h2><span class="page-num">1 / 2</span> Place catalogue</h2>
+          <p>
+            The catalogue half of the schema: a city owns the three kinds of place the planner picks from, and
+            <code>users</code> stands alone (no foreign keys in either direction). Every place row belongs to
+            exactly one city and disappears with it — all three city foreign keys are
+            <code>on delete cascade</code>.
+          </p>
+        </div>
+        <div class="paper">
+          <pre class="mermaid">
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif", "fontSize": "14px", "primaryColor": "#eef0fb", "primaryTextColor": "#1d1b33", "primaryBorderColor": "#6f6fa8", "lineColor": "#3f3d5c"}, "er": {"fontSize": 14, "nodeSpacing": 45, "rankSpacing": 80, "entityPadding": 12, "layoutDirection": "LR"}, "flowchart": {"nodeSpacing": 45, "rankSpacing": 80}}}%%
+erDiagram
+    direction LR
+
+    CITIES {
+        uuid id PK
+        varchar(255) name UK
+        text description
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    HOTELS {
+        uuid id PK
+        uuid city_id FK
+        varchar(255) name
+        hotel_category category
+        decimal(10,2) price
+        text[] suggested_for
+        text[] not_suggested_for
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    ATTRACTIONS {
+        uuid id PK
+        uuid city_id FK
+        varchar(255) name
+        text description
+        decimal(10,7) lat
+        decimal(10,7) long
+        attraction_category category
+        decimal(3,2) rating
+        varchar(100) opening_hours
+        decimal(10,2) entry_fee
+        varchar(100) duration
+        text image_url
+        text[] suggested_for
+        text[] not_suggested_for
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    RESTAURANTS {
+        uuid id PK
+        uuid city_id FK
+        varchar(255) name
+        text description
+        hotel_category price_tier
+        decimal(3,2) rating
+        varchar(100) opening_hours
+        text image_url
+        text[] suggested_for
+        text[] not_suggested_for
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    USERS {
+        uuid id PK
+        varchar(255) email UK
+        varchar(255) password_hash
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CITIES ||--o{ HOTELS : contains
+    CITIES ||--o{ ATTRACTIONS : contains
+    CITIES ||--o{ RESTAURANTS : contains
+
+    style CITIES fill:#e6e9fd,stroke:#5b63b8,stroke-width:2px
+    style HOTELS fill:#e3f4ec,stroke:#3f8f74,stroke-width:2px
+    style ATTRACTIONS fill:#fdeedd,stroke:#c4813f,stroke-width:2px
+    style RESTAURANTS fill:#fbe6ef,stroke:#bb5f86,stroke-width:2px
+    style USERS fill:#eae8f6,stroke:#6f6a9c,stroke-width:2px
+</pre
+          >
+        </div>
+        <p class="page-foot">
+          <b>Reading it:</b> the double bar <span class="mono">||</span> on <code>cities</code> means every
+          hotel, attraction and restaurant row has exactly one city — mandatory, not optional. The crow's foot
+          <span class="mono">o{</span> on each place means a city may hold none yet. Names are unique per city
+          type only by convention: <code>cities.name</code> is the one natural key in this half.
+        </p>
+      </section>
+
+      <!-- ============================ SHEET 2 ============================ -->
+      <section class="page" id="sheet-2">
+        <div class="page-head">
+          <h2><span class="page-num">2 / 2</span> Travel &amp; proximity graph</h2>
+          <p>
+            The three join tables — the only tables with a <em>pair</em> of parents. They carry a
+            <code>travel_mode</code> enum and a travel <code>time</code> per leg. Referenced tables are repeated
+            key-only; their full columns are on sheet 1. <code>travel_connectors</code> links two cities through
+            two separate foreign keys, so both edges are drawn.
+          </p>
+        </div>
+        <div class="paper">
+          <pre class="mermaid">
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif", "fontSize": "14px", "primaryColor": "#eef0fb", "primaryTextColor": "#1d1b33", "primaryBorderColor": "#6f6fa8", "lineColor": "#3f3d5c"}, "er": {"fontSize": 14, "nodeSpacing": 35, "rankSpacing": 70, "entityPadding": 12, "layoutDirection": "LR"}, "flowchart": {"nodeSpacing": 35, "rankSpacing": 70}}}%%
+erDiagram
+    direction LR
+
+    CITIES {
+        uuid id PK
+    }
+
+    HOTELS {
+        uuid id PK
+    }
+
+    ATTRACTIONS {
+        uuid id PK
+    }
+
+    RESTAURANTS {
+        uuid id PK
+    }
+
+    TRAVEL_CONNECTORS {
+        uuid id PK
+        uuid city1_id FK
+        uuid city2_id FK
+        travel_mode mode
+        integer time_in_minutes
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    ATTRACTION_CONNECTORS {
+        uuid id PK
+        uuid hotel_id FK
+        uuid attraction_id FK
+        travel_mode mode
+        integer time
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    RESTAURANT_CONNECTORS {
+        uuid id PK
+        uuid hotel_id FK
+        uuid restaurant_id FK
+        travel_mode mode
+        integer time
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CITIES ||--o{ TRAVEL_CONNECTORS : "origin city_1_id"
+    CITIES ||--o{ TRAVEL_CONNECTORS : "destination city_2_id"
+    HOTELS ||--o{ ATTRACTION_CONNECTORS : "origin hotel_id"
+    ATTRACTIONS ||--o{ ATTRACTION_CONNECTORS : "destination attraction_id"
+    HOTELS ||--o{ RESTAURANT_CONNECTORS : "origin hotel_id"
+    RESTAURANTS ||--o{ RESTAURANT_CONNECTORS : "destination restaurant_id"
+
+    style CITIES fill:#e6e9fd,stroke:#5b63b8,stroke-width:2px
+    style HOTELS fill:#e3f4ec,stroke:#3f8f74,stroke-width:2px
+    style ATTRACTIONS fill:#fdeedd,stroke:#c4813f,stroke-width:2px
+    style RESTAURANTS fill:#fbe6ef,stroke:#bb5f86,stroke-width:2px
+    style TRAVEL_CONNECTORS fill:#fdf4d8,stroke:#a98a35,stroke-width:2px
+    style ATTRACTION_CONNECTORS fill:#fdf4d8,stroke:#a98a35,stroke-width:2px
+    style RESTAURANT_CONNECTORS fill:#fdf4d8,stroke:#a98a35,stroke-width:2px
+</pre
+          >
+        </div>
+        <p class="page-foot">
+          <b>Reading it:</b> these are ternary-free but role-split — <code>travel_connectors</code> and both
+          place connectors are directed pairs, so the same parent can appear on either side. A hotel can be
+          linked to many attractions and many restaurants; an attraction or restaurant is only ever reached from
+          a hotel, never city-to-city. No uniqueness constraint stops the same pair being inserted twice for the
+          same mode.
+        </p>
+      </section>
+
+      <!-- ============================ APPENDIX ============================ -->
+      <section class="appendix">
+        <h2>Notation &amp; reference</h2>
+        <p>
+          Chen-style entities with crow's-foot cardinality, Mermaid <code>erDiagram</code>, laid out
+          parent&nbsp;→&nbsp;child. Nothing on these two sheets is inferred from sample data.
+        </p>
+
+        <h3>Legend</h3>
+        <ul class="legend">
+          <li><span class="glyph">||</span> exactly one (mandatory)</li>
+          <li><span class="glyph">o|</span> zero or one (optional)</li>
+          <li><span class="glyph">|{</span> one or more</li>
+          <li><span class="glyph">o{</span> zero or more</li>
+          <li><span class="glyph">PK</span> primary key</li>
+          <li><span class="glyph">FK</span> foreign key</li>
+          <li><span class="glyph">UK</span> unique constraint</li>
+          <li>
+            <span
+              ><span class="swatch" style="background: #e6e9fd"></span
+              ><span class="swatch" style="background: #e3f4ec"></span
+              ><span class="swatch" style="background: #fdeedd"></span
+              ><span class="swatch" style="background: #fbe6ef"></span
+            ></span>
+            <b>place</b> tables
+          </li>
+          <li><span class="swatch" style="background: #fdf4d8"></span><b>join</b> tables</li>
+        </ul>
+
+        <h3>Enumerated domains (Postgres <code>enum</code> types)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Enum type</th>
+              <th>Labels</th>
+              <th>Columns using it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>hotel_category</code></td>
+              <td>Budget · Standard · Premium · Luxury</td>
+              <td>
+                <code>hotels.category</code>, <code>restaurants.price_tier</code> — one shared tier vocabulary,
+                deliberately not duplicated per table
+              </td>
+            </tr>
+            <tr>
+              <td><code>attraction_category</code></td>
+              <td>Nature · Beach · Historic · Adventure · Culture</td>
+              <td><code>attractions.category</code></td>
+            </tr>
+            <tr>
+              <td><code>travel_mode</code></td>
+              <td>Car · Bus · Bike · Walk · Boat</td>
+              <td>
+                <code>travel_connectors.mode</code>, <code>attraction_connectors.mode</code>,
+                <code>restaurant_connectors.mode</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Foreign keys</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Child column</th>
+              <th>References</th>
+              <th>Role</th>
+              <th>On delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>hotels.city_id</code></td>
+              <td><code>cities.id</code></td>
+              <td>ownership</td>
+              <td>cascade</td>
+            </tr>
+            <tr>
+              <td><code>attractions.city_id</code></td>
+              <td><code>cities.id</code></td>
+              <td>ownership</td>
+              <td>cascade</td>
+            </tr>
+            <tr>
+              <td><code>restaurants.city_id</code></td>
+              <td><code>cities.id</code></td>
+              <td>ownership</td>
+              <td>cascade</td>
+            </tr>
+            <tr>
+              <td><code>travel_connectors.city1_id</code></td>
+              <td><code>cities.id</code></td>
+              <td>leg origin</td>
+              <td>cascade</td>
+            </tr>
+            <tr>
+              <td><code>travel_connectors.city2_id</code></td>
+              <td><code>cities.id</code></td>
+              <td>leg destination</td>
+              <td>cascade</td>
+            </tr>
+            <tr>
+              <td><code>attraction_connectors.hotel_id</code></td>
+              <td><code>hotels.id</code></td>
+              <td>leg origin</td>
+              <td>cascade</td>
+            </tr>
+            <tr>
+              <td><code>attraction_connectors.attraction_id</code></td>
+              <td><code>attractions.id</code></td>
+              <td>leg destination</td>
+              <td>cascade</td>
+            </tr>
+            <tr>
+              <td><code>restaurant_connectors.hotel_id</code></td>
+              <td><code>hotels.id</code></td>
+              <td>leg origin</td>
+              <td>cascade</td>
+            </tr>
+            <tr>
+              <td><code>restaurant_connectors.restaurant_id</code></td>
+              <td><code>restaurants.id</code></td>
+              <td>leg destination</td>
+              <td>cascade</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Modelling notes &amp; gaps</h3>
+        <ol class="notes">
+          <li>
+            <b>No uniqueness on join tables.</b> <code>attraction_connectors</code> and
+            <code>restaurant_connectors</code> can hold several rows for the same (hotel, place, mode) triple;
+            duplicate travel times then compete, and the planner has no rule for picking one.
+          </li>
+          <li>
+            <b>Self-legs are storable.</b> <code>travel_connectors</code> has no
+            <code>CHECK (city1_id &lt;&gt; city2_id)</code>, so a city can be linked to itself.
+          </li>
+          <li>
+            <b>Unit drift.</b> <code>travel_connectors.time_in_minutes</code> names its unit;
+            the two place connectors use a bare <code>time</code> column. Minutes is the only reading consistent
+            with the rest of the schema.
+          </li>
+          <li>
+            <b>Tag arrays are unconstrained.</b> <code>suggested_for</code> / <code>not_suggested_for</code> are
+            free-form <code>text[]</code>, while <code>CONTEXT.md</code> defines visit tags as a closed
+            11-value vocabulary. Nothing at the database level enforces membership, so the LLM-driven matching
+            can drift onto labels nothing else understands.
+          </li>
+          <li>
+            <b><code>updated_at</code> never moves.</b> Every table defaults it with
+            <code>defaultNow()</code>, but no column uses <code>$onUpdate</code> and there is no database
+            trigger, so a row updated without explicitly setting the column keeps a stale timestamp.
+          </li>
+          <li>
+            <b>Foreign keys are unindexed.</b> Postgres does not index the referencing side, so cascading
+            deletes from a city and every "what links here" lookup scan the join tables.
+          </li>
+          <li>
+            <b><code>users</code> is an island.</b> No role or name column — every account has the same
+            admin-level access, and nothing in the schema yet ties a user to a trip, an itinerary, or a
+            favourite. That is the planning layer described in <code>CONTEXT.md</code>, still unmodelled.
+          </li>
+        </ol>
+
+        <h3>Mermaid sources</h3>
+        <details>
+          <summary>Sheet 1 — place catalogue (<code>erDiagram</code>)</summary>
+          <pre>
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif", "fontSize": "14px", "primaryColor": "#eef0fb", "primaryTextColor": "#1d1b33", "primaryBorderColor": "#6f6fa8", "lineColor": "#3f3d5c"}, "er": {"fontSize": 14, "nodeSpacing": 45, "rankSpacing": 80, "entityPadding": 12, "layoutDirection": "LR"}, "flowchart": {"nodeSpacing": 45, "rankSpacing": 80}}}%%
+erDiagram
+    direction LR
+
+    CITIES {
+        uuid id PK
+        varchar(255) name UK
+        text description
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    HOTELS {
+        uuid id PK
+        uuid city_id FK
+        varchar(255) name
+        hotel_category category
+        decimal(10,2) price
+        text[] suggested_for
+        text[] not_suggested_for
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    ATTRACTIONS {
+        uuid id PK
+        uuid city_id FK
+        varchar(255) name
+        text description
+        decimal(10,7) lat
+        decimal(10,7) long
+        attraction_category category
+        decimal(3,2) rating
+        varchar(100) opening_hours
+        decimal(10,2) entry_fee
+        varchar(100) duration
+        text image_url
+        text[] suggested_for
+        text[] not_suggested_for
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    RESTAURANTS {
+        uuid id PK
+        uuid city_id FK
+        varchar(255) name
+        text description
+        hotel_category price_tier
+        decimal(3,2) rating
+        varchar(100) opening_hours
+        text image_url
+        text[] suggested_for
+        text[] not_suggested_for
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    USERS {
+        uuid id PK
+        varchar(255) email UK
+        varchar(255) password_hash
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CITIES ||--o{ HOTELS : contains
+    CITIES ||--o{ ATTRACTIONS : contains
+    CITIES ||--o{ RESTAURANTS : contains
+
+    style CITIES fill:#e6e9fd,stroke:#5b63b8,stroke-width:2px
+    style HOTELS fill:#e3f4ec,stroke:#3f8f74,stroke-width:2px
+    style ATTRACTIONS fill:#fdeedd,stroke:#c4813f,stroke-width:2px
+    style RESTAURANTS fill:#fbe6ef,stroke:#bb5f86,stroke-width:2px
+    style USERS fill:#eae8f6,stroke:#6f6a9c,stroke-width:2px</pre
+          >
+        </details>
+        <details>
+          <summary>Sheet 2 — travel &amp; proximity graph (<code>erDiagram</code>)</summary>
+          <pre>
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif", "fontSize": "14px", "primaryColor": "#eef0fb", "primaryTextColor": "#1d1b33", "primaryBorderColor": "#6f6fa8", "lineColor": "#3f3d5c"}, "er": {"fontSize": 14, "nodeSpacing": 35, "rankSpacing": 70, "entityPadding": 12, "layoutDirection": "LR"}, "flowchart": {"nodeSpacing": 35, "rankSpacing": 70}}}%%
+erDiagram
+    direction LR
+
+    CITIES {
+        uuid id PK
+    }
+
+    HOTELS {
+        uuid id PK
+    }
+
+    ATTRACTIONS {
+        uuid id PK
+    }
+
+    RESTAURANTS {
+        uuid id PK
+    }
+
+    TRAVEL_CONNECTORS {
+        uuid id PK
+        uuid city1_id FK
+        uuid city2_id FK
+        travel_mode mode
+        integer time_in_minutes
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    ATTRACTION_CONNECTORS {
+        uuid id PK
+        uuid hotel_id FK
+        uuid attraction_id FK
+        travel_mode mode
+        integer time
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    RESTAURANT_CONNECTORS {
+        uuid id PK
+        uuid hotel_id FK
+        uuid restaurant_id FK
+        travel_mode mode
+        integer time
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CITIES ||--o{ TRAVEL_CONNECTORS : "origin city_1_id"
+    CITIES ||--o{ TRAVEL_CONNECTORS : "destination city_2_id"
+    HOTELS ||--o{ ATTRACTION_CONNECTORS : "origin hotel_id"
+    ATTRACTIONS ||--o{ ATTRACTION_CONNECTORS : "destination attraction_id"
+    HOTELS ||--o{ RESTAURANT_CONNECTORS : "origin hotel_id"
+    RESTAURANTS ||--o{ RESTAURANT_CONNECTORS : "destination restaurant_id"
+
+    style CITIES fill:#e6e9fd,stroke:#5b63b8,stroke-width:2px
+    style HOTELS fill:#e3f4ec,stroke:#3f8f74,stroke-width:2px
+    style ATTRACTIONS fill:#fdeedd,stroke:#c4813f,stroke-width:2px
+    style RESTAURANTS fill:#fbe6ef,stroke:#bb5f86,stroke-width:2px
+    style TRAVEL_CONNECTORS fill:#fdf4d8,stroke:#a98a35,stroke-width:2px
+    style ATTRACTION_CONNECTORS fill:#fdf4d8,stroke:#a98a35,stroke-width:2px
+    style RESTAURANT_CONNECTORS fill:#fdf4d8,stroke:#a98a35,stroke-width:2px</pre
+          >
+        </details>
+
+        <p class="colophon">
+          Schema read from <code>src/db/schema/</code> — <code>cities.js</code>,
+          <code>hotels.js</code>, <code>attractions.js</code>, <code>restaurants.js</code>,
+          <code>travelConnectors.js</code>, <code>attractionConnectors.js</code>,
+          <code>restaurantConnectors.js</code>, <code>users.js</code>. Diagrams render with Mermaid 12; print
+          (⌘/Ctrl&nbsp;+&nbsp;P) yields two A4 portrait sheets, one per diagram.
+        </p>
+      </section>
+    </main>
+
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs";
+
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: "base",
+        fontFamily: "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif",
+        er: { fontSize: 14 },
+      });
+
+      try {
+        await mermaid.run({ querySelector: "pre.mermaid" });
+      } catch (err) {
+        for (const el of document.querySelectorAll("pre.mermaid")) {
+          el.outerHTML =
+            '<p class="fallback">The diagram could not be rendered offline — Mermaid is loaded from a CDN. ' +
+            "Open this file with network access, or paste the source from the appendix into " +
+            "<a href=\"https://mermaid.live\">mermaid.live</a>. (" +
+            String(err && err.message ? err.message : err) +
+            ")</p>";
+        }
+      }
+    </script>
+  </body>
+</html>
