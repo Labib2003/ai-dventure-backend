@@ -2,12 +2,15 @@ import { checkPreconditions } from './itinerary.preconditions.js';
 import { buildTagFilter, REASONS, BUDGETS } from './itinerary.constants.js';
 import { buildSlotSkeleton } from './itinerary.skeleton.js';
 import { runItineraryAgent } from './itinerary.agent.js';
+import { findReplacement, REPLACEABLE } from './itinerary.replace.js';
+import { getCityForecast, tripForecast, summarizeForPrompt } from '../weather/weather.service.js';
 
 const HEARTBEAT_CHECK_MS = 3000;
 const HEARTBEAT_IDLE_MS = 12000;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function validateBody(body) {
-  const { startCityId, destinationCityId, days, reason, budget, adults, infants } = body || {};
+  const { startCityId, destinationCityId, days, reason, budget, adults, infants, startDate } = body || {};
 
   if (!startCityId || typeof startCityId !== 'string') return 'startCityId is required';
   if (!destinationCityId || typeof destinationCityId !== 'string') return 'destinationCityId is required';
@@ -17,6 +20,7 @@ function validateBody(body) {
   if (!BUDGETS.includes(budget)) return `budget must be one of: ${BUDGETS.join(', ')}`;
   if (!Number.isInteger(adults) || adults < 1) return 'adults must be an integer >= 1';
   if (!Number.isInteger(infants) || infants < 0) return 'infants must be an integer >= 0';
+  if (startDate !== undefined && !(typeof startDate === 'string' && DATE_RE.test(startDate))) return 'startDate must be YYYY-MM-DD';
   return null;
 }
 
@@ -35,7 +39,7 @@ export const itineraryController = {
       return res.status(400).json({ error: validationError });
     }
 
-    const { startCityId, destinationCityId, days, reason, budget, infants } = req.body;
+    const { startCityId, destinationCityId, days, reason, budget, infants, startDate } = req.body;
 
     let preconditionResult;
     try {
@@ -44,6 +48,17 @@ export const itineraryController = {
       return next(err);
     }
     const { destinationCity, travelConnector } = preconditionResult;
+
+    // Weather makes the agent weather-aware but is never required: a
+    // missing city coordinate or a provider outage just plans without it.
+    let weatherSummary;
+    try {
+      const forecast = await getCityForecast(destinationCity);
+      const trip = tripForecast(forecast.daily, startDate || forecast.daily[0].date, days);
+      weatherSummary = summarizeForPrompt(trip) || undefined;
+    } catch (err) {
+      console.warn('Planning without weather:', err.message);
+    }
 
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
@@ -86,6 +101,7 @@ export const itineraryController = {
         destinationCity,
         days,
         travelLeg,
+        weatherSummary,
         emit,
         signal: abortController.signal,
       });
@@ -103,6 +119,38 @@ export const itineraryController = {
     } finally {
       clearInterval(heartbeat);
       res.end();
+    }
+  },
+
+  /**
+   * POST /api/itinerary/replace -- public. Swaps one booked slot for an
+   * alternative matching a free-text request ("something indoors"), chosen
+   * by the LLM from the destination's inventory. Returns the same payload
+   * shape the SSE `state` events carry, so the UI updates the card in place.
+   */
+  async replace(req, res, next) {
+    try {
+      const { destinationCityId, category, currentId, excludeIds, request, reason, budget, infants } = req.body || {};
+      if (!destinationCityId || typeof destinationCityId !== 'string') return res.status(400).json({ error: 'destinationCityId is required' });
+      if (!REPLACEABLE.includes(category)) return res.status(400).json({ error: `category must be one of: ${REPLACEABLE.join(', ')}` });
+      if (typeof request !== 'string' || !request.trim() || request.length > 300) return res.status(400).json({ error: 'request must be 1-300 characters' });
+      if (!REASONS.includes(reason)) return res.status(400).json({ error: `reason must be one of: ${REASONS.join(', ')}` });
+      if (!BUDGETS.includes(budget)) return res.status(400).json({ error: `budget must be one of: ${BUDGETS.join(', ')}` });
+      if (excludeIds !== undefined && !(Array.isArray(excludeIds) && excludeIds.every((id) => typeof id === 'string'))) {
+        return res.status(400).json({ error: 'excludeIds must be an array of ids' });
+      }
+
+      const result = await findReplacement({
+        destinationCityId,
+        category,
+        currentId,
+        excludeIds: excludeIds ?? [],
+        request: request.trim(),
+        tagFilter: buildTagFilter({ reason, budget, infants: Number.isInteger(infants) ? infants : 0 }),
+      });
+      res.json(result);
+    } catch (err) {
+      next(err);
     }
   },
 };

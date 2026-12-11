@@ -1,6 +1,7 @@
 import db from '../../config/database.js';
 import { restaurants, cities } from '../../db/schema/index.js';
 import { eq, ilike, asc, and, count } from 'drizzle-orm';
+import { toNum, orNull } from '../../utils/coords.js';
 
 function mapRestaurant(row) {
   return {
@@ -13,6 +14,8 @@ function mapRestaurant(row) {
     rating: Number(row.rating),
     openingHours: row.openingHours,
     imageUrl: row.imageUrl,
+    lat: toNum(row.lat),
+    long: toNum(row.long),
     suggestedFor: row.suggestedFor,
     notSuggestedFor: row.notSuggestedFor,
   };
@@ -35,6 +38,8 @@ const selectCols = {
   rating: restaurants.rating,
   openingHours: restaurants.openingHours,
   imageUrl: restaurants.imageUrl,
+  lat: restaurants.lat,
+  long: restaurants.long,
   suggestedFor: restaurants.suggestedFor,
   notSuggestedFor: restaurants.notSuggestedFor,
   createdAt: restaurants.createdAt,
@@ -88,6 +93,8 @@ export const restaurantService = {
         rating: data.rating,
         openingHours: data.openingHours,
         imageUrl: data.imageUrl,
+        lat: orNull(data.lat),
+        long: orNull(data.long),
         suggestedFor: data.suggestedFor ?? [],
         notSuggestedFor: data.notSuggestedFor ?? [],
       })
@@ -104,6 +111,8 @@ export const restaurantService = {
     if (data.rating !== undefined) updateData.rating = data.rating;
     if (data.openingHours !== undefined) updateData.openingHours = data.openingHours;
     if (data.imageUrl !== undefined) updateData.imageUrl = data.imageUrl;
+    if (data.lat !== undefined) updateData.lat = orNull(data.lat);
+    if (data.long !== undefined) updateData.long = orNull(data.long);
     if (data.suggestedFor !== undefined) updateData.suggestedFor = data.suggestedFor;
     if (data.notSuggestedFor !== undefined) updateData.notSuggestedFor = data.notSuggestedFor;
     updateData.updatedAt = new Date();

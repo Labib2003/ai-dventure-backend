@@ -1,5 +1,6 @@
 import { restaurantService } from './restaurant.service.js';
 import { assertValidTags } from '../../constants/visitTags.js';
+import { assertOptionalCoords } from '../../utils/coords.js';
 
 export const restaurantController = {
   async getAll(req, res, next) {
@@ -40,14 +41,15 @@ export const restaurantController = {
 
   async create(req, res, next) {
     try {
-      const { cityId, name, description, priceTier, rating, openingHours, imageUrl, suggestedFor, notSuggestedFor } = req.body;
+      const { cityId, name, description, priceTier, rating, openingHours, imageUrl, lat, long, suggestedFor, notSuggestedFor } = req.body;
       if (!cityId || !name || !description || !priceTier || rating === undefined || !openingHours || !imageUrl) {
         return res.status(400).json({ error: 'cityId, name, description, priceTier, rating, openingHours, and imageUrl are required' });
       }
       assertValidTags(suggestedFor, 'suggestedFor');
       assertValidTags(notSuggestedFor, 'notSuggestedFor');
+      assertOptionalCoords({ lat, long });
       const restaurant = await restaurantService.create({
-        cityId, name, description, priceTier, rating, openingHours, imageUrl, suggestedFor, notSuggestedFor,
+        cityId, name, description, priceTier, rating, openingHours, imageUrl, lat, long, suggestedFor, notSuggestedFor,
       });
       res.status(201).json(restaurantService.formatResponse(restaurant));
     } catch (err) {
@@ -59,6 +61,7 @@ export const restaurantController = {
     try {
       assertValidTags(req.body.suggestedFor, 'suggestedFor');
       assertValidTags(req.body.notSuggestedFor, 'notSuggestedFor');
+      assertOptionalCoords(req.body);
       const updated = await restaurantService.update(req.params.id, req.body);
       if (!updated) return res.status(404).json({ error: 'Restaurant not found' });
       res.json(restaurantService.formatResponse(updated));

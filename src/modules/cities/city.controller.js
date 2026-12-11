@@ -1,4 +1,5 @@
 import { cityService } from './city.service.js';
+import { assertOptionalCoords } from '../../utils/coords.js';
 
 export const cityController = {
   async getAll(req, res, next) {
@@ -38,11 +39,12 @@ export const cityController = {
 
   async create(req, res, next) {
     try {
-      const { name, descp } = req.body;
+      const { name, descp, lat, long, imageUrl } = req.body;
       if (!name || !descp) {
         return res.status(400).json({ error: 'name and descp are required' });
       }
-      const city = await cityService.create({ name, descp });
+      assertOptionalCoords({ lat, long });
+      const city = await cityService.create({ name, descp, lat, long, imageUrl });
       res.status(201).json(cityService.formatResponse(city));
     } catch (err) {
       next(err);
@@ -51,6 +53,7 @@ export const cityController = {
 
   async update(req, res, next) {
     try {
+      assertOptionalCoords(req.body);
       const updated = await cityService.update(req.params.id, req.body);
       if (!updated) return res.status(404).json({ error: 'City not found' });
       res.json(cityService.formatResponse(updated));

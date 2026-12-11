@@ -17,6 +17,8 @@ export const restaurants = pgTable('restaurants', {
   rating: decimal('rating', { precision: 3, scale: 2 }).notNull(),
   openingHours: varchar('opening_hours', { length: 100 }).notNull(),
   imageUrl: text('image_url').notNull(),
+  lat: decimal('lat', { precision: 10, scale: 7 }),
+  long: decimal('long', { precision: 10, scale: 7 }),
   suggestedFor: text('suggested_for').array().notNull().default(sql`'{}'::text[]`),
   notSuggestedFor: text('not_suggested_for').array().notNull().default(sql`'{}'::text[]`),
   createdAt: timestamp('created_at').defaultNow().notNull(),

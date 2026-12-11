@@ -1,12 +1,16 @@
 import db from '../../config/database.js';
 import { cities } from '../../db/schema/index.js';
 import { eq, ilike, asc, and, count } from 'drizzle-orm';
+import { toNum, orNull } from '../../utils/coords.js';
 
 function mapCity(city) {
   return {
     id: city.id,
     name: city.name,
     descp: city.description,
+    lat: toNum(city.lat),
+    long: toNum(city.long),
+    imageUrl: city.imageUrl,
   };
 }
 
@@ -55,6 +59,9 @@ export const cityService = {
       .values({
         name: data.name,
         description: data.descp,
+        lat: orNull(data.lat),
+        long: orNull(data.long),
+        imageUrl: orNull(data.imageUrl),
       })
       .returning();
     return rows[0];
@@ -64,6 +71,9 @@ export const cityService = {
     const updateData = {};
     if (data.name !== undefined) updateData.name = data.name;
     if (data.descp !== undefined) updateData.description = data.descp;
+    if (data.lat !== undefined) updateData.lat = orNull(data.lat);
+    if (data.long !== undefined) updateData.long = orNull(data.long);
+    if (data.imageUrl !== undefined) updateData.imageUrl = orNull(data.imageUrl);
     updateData.updatedAt = new Date();
 
     const rows = await db

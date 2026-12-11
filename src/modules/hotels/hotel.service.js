@@ -1,6 +1,7 @@
 import db from '../../config/database.js';
 import { hotels, cities } from '../../db/schema/index.js';
 import { eq, ilike, asc, and, count } from 'drizzle-orm';
+import { toNum, orNull } from '../../utils/coords.js';
 
 function mapHotel(row) {
   return {
@@ -10,6 +11,10 @@ function mapHotel(row) {
     name: row.name,
     category: row.category,
     price: Number(row.price),
+    description: row.description,
+    lat: toNum(row.lat),
+    long: toNum(row.long),
+    imageUrl: row.imageUrl,
     suggestedFor: row.suggestedFor,
     notSuggestedFor: row.notSuggestedFor,
   };
@@ -29,6 +34,10 @@ const selectCols = {
   name: hotels.name,
   category: hotels.category,
   price: hotels.price,
+  description: hotels.description,
+  lat: hotels.lat,
+  long: hotels.long,
+  imageUrl: hotels.imageUrl,
   suggestedFor: hotels.suggestedFor,
   notSuggestedFor: hotels.notSuggestedFor,
   createdAt: hotels.createdAt,
@@ -79,6 +88,10 @@ export const hotelService = {
         name: data.name,
         category: data.category,
         price: data.price,
+        description: orNull(data.description),
+        lat: orNull(data.lat),
+        long: orNull(data.long),
+        imageUrl: orNull(data.imageUrl),
         suggestedFor: data.suggestedFor ?? [],
         notSuggestedFor: data.notSuggestedFor ?? [],
       })
@@ -92,6 +105,9 @@ export const hotelService = {
     if (data.name !== undefined) updateData.name = data.name;
     if (data.category !== undefined) updateData.category = data.category;
     if (data.price !== undefined) updateData.price = data.price;
+    for (const key of ['description', 'lat', 'long', 'imageUrl']) {
+      if (data[key] !== undefined) updateData[key] = orNull(data[key]);
+    }
     if (data.suggestedFor !== undefined) updateData.suggestedFor = data.suggestedFor;
     if (data.notSuggestedFor !== undefined) updateData.notSuggestedFor = data.notSuggestedFor;
     updateData.updatedAt = new Date();

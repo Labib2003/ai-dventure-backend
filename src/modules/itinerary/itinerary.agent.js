@@ -1,4 +1,4 @@
-import { getOpenRouterClient, PRIMARY_MODEL, FALLBACK_MODEL } from '../../config/openrouter.js';
+import { getLlmClient, PRIMARY_MODEL, FALLBACK_MODEL } from '../../config/llm.js';
 import { TOOL_DEFINITIONS, makeToolHandlers } from './itinerary.tools.js';
 import { RETRY_BOUND } from './itinerary.availability.js';
 import { isAutoResolved } from './itinerary.skeleton.js';
@@ -13,7 +13,7 @@ const MAX_TURNS = 40;
  * model here; only candidate choice, retry/recovery, and narration are the
  * LLM's job (map.md's settled division of labor).
  */
-function buildSystemPrompt({ slots, tagFilter, destinationCity, days, travelLeg }) {
+function buildSystemPrompt({ slots, tagFilter, destinationCity, days, travelLeg, weatherSummary }) {
   const actionable = slots.filter((s) => !isAutoResolved(s.category));
   const slotList = actionable.map((s) => `${s.slotId} (${s.category})`).join(', ');
 
@@ -25,12 +25,15 @@ function buildSystemPrompt({ slots, tagFilter, destinationCity, days, travelLeg 
     `For each slot: call the matching search_* tool, pick one candidate from the results, then call check_availability with that candidateId, the slot's category, and attempt starting at 1. If it fails, retry with attempt 2, and if needed attempt 3 with killswitch:true -- attempt 3 always succeeds server-side as a safety net, but still set killswitch:true on it. Never exceed ${RETRY_BOUND} attempts on one slot. You may pick a different candidate between attempts.`,
     'Narrate briefly in plain text as you plan -- this streams live to the user, so keep it short and conversational, like a travel planner thinking out loud. Do not narrate raw JSON or tool arguments.',
     'When every slot listed above has a recorded success, call finalize_itinerary to end the run. It returns an error listing anything still pending if you call it too early.',
-  ].join('\n');
+    weatherSummary
+      ? `Live weather forecast for the trip (slot ids start with d<day>-): \n${weatherSummary}\nOn severe-weather days prefer indoor (Historic/Culture) attractions over outdoor (Nature/Beach/Adventure) ones, and mention the weather briefly in your narration when it matters.`
+      : null,
+  ].filter(Boolean).join('\n');
 }
 
 /**
- * Accumulates streamed tool_call deltas by their `index` (per OpenRouter/
- * OpenAI's fragmented tool-call streaming: name and arguments arrive
+ * Accumulates streamed tool_call deltas by their `index` (per the OpenAI-
+ * compatible fragmented tool-call streaming: name and arguments arrive
  * piecemeal across many chunks, keyed by position in the assistant turn,
  * not by a stable id present on every fragment).
  */
@@ -119,11 +122,12 @@ function autoResolveLeadingSlots(ctx, travelLeg) {
  * @param {{name: string}} params.destinationCity
  * @param {number} params.days
  * @param {{mode: string, timeInMinutes: number}} params.travelLeg
+ * @param {string} [params.weatherSummary] - per-day forecast lines, omitted when weather is unavailable
  * @param {(event: object) => void} params.emit
  * @param {AbortSignal} params.signal
  * @returns {Promise<{outcome: 'complete'} | {outcome: 'aborted', reason: string}>}
  */
-export async function runItineraryAgent({ slots, tagFilter, destinationCityId, destinationCity, days, travelLeg, emit, signal }) {
+export async function runItineraryAgent({ slots, tagFilter, destinationCityId, destinationCity, days, travelLeg, weatherSummary, emit, signal }) {
   const ctx = {
     slots,
     slotResults: new Map(),
@@ -144,9 +148,9 @@ export async function runItineraryAgent({ slots, tagFilter, destinationCityId, d
   }
   if (signal.aborted) return { outcome: 'aborted', reason: 'Client disconnected' };
 
-  const client = getOpenRouterClient();
+  const client = getLlmClient();
   const messages = [
-    { role: 'system', content: buildSystemPrompt({ slots, tagFilter, destinationCity, days, travelLeg }) },
+    { role: 'system', content: buildSystemPrompt({ slots, tagFilter, destinationCity, days, travelLeg, weatherSummary }) },
   ];
 
   let model = PRIMARY_MODEL;

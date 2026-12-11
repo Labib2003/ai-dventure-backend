@@ -26,11 +26,11 @@ async function seed() {
   const cityData = await db
     .insert(cities)
     .values([
-      { name: 'Dhaka', description: 'The bustling capital city of Bangladesh, known for its rich history, vibrant culture, and mouth-watering street food.' },
-      { name: "Cox's Bazar", description: 'Home to the world\'s longest natural sea beach, stretching over 120 km along the Bay of Bengal.' },
-      { name: 'Sylhet', description: 'Famous for its lush tea gardens, rolling hills, and the spiritual shrine of Hazrat Shah Jalal.' },
-      { name: 'Bandarban', description: 'A hill district offering breathtaking mountain views, indigenous culture, and trekking adventures.' },
-      { name: 'Rangamati', description: 'A scenic lake town in the Chittagong Hill Tracts, known for its picturesque landscapes and tribal heritage.' },
+      { name: 'Dhaka', description: 'The bustling capital city of Bangladesh, known for its rich history, vibrant culture, and mouth-watering street food.', lat: 23.8103, long: 90.4125 },
+      { name: "Cox's Bazar", description: 'Home to the world\'s longest natural sea beach, stretching over 120 km along the Bay of Bengal.', lat: 21.4272, long: 92.0058 },
+      { name: 'Sylhet', description: 'Famous for its lush tea gardens, rolling hills, and the spiritual shrine of Hazrat Shah Jalal.', lat: 24.8949, long: 91.8687 },
+      { name: 'Bandarban', description: 'A hill district offering breathtaking mountain views, indigenous culture, and trekking adventures.', lat: 22.1953, long: 92.2184 },
+      { name: 'Rangamati', description: 'A scenic lake town in the Chittagong Hill Tracts, known for its picturesque landscapes and tribal heritage.', lat: 22.6533, long: 92.1789 },
     ])
     .returning();
 

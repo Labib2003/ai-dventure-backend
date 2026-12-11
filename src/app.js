@@ -11,6 +11,7 @@ import { restaurantRoutes } from './modules/restaurants/restaurant.routes.js';
 import { restaurantConnectorRoutes } from './modules/restaurantConnectors/restaurantConnector.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { itineraryRoutes } from './modules/itinerary/itinerary.routes.js';
+import { weatherRoutes } from './modules/weather/weather.routes.js';
 
 config();
 
@@ -28,6 +29,7 @@ app.use('/api/restaurants', restaurantRoutes);
 app.use('/api/restaurant-connectors', restaurantConnectorRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/itinerary', itineraryRoutes);
+app.use('/api/weather', weatherRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

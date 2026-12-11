@@ -1,5 +1,6 @@
 import { hotelService } from './hotel.service.js';
 import { assertValidTags } from '../../constants/visitTags.js';
+import { assertOptionalCoords } from '../../utils/coords.js';
 
 export const hotelController = {
   async getAll(req, res, next) {
@@ -40,13 +41,14 @@ export const hotelController = {
 
   async create(req, res, next) {
     try {
-      const { cityId, name, category, price, suggestedFor, notSuggestedFor } = req.body;
+      const { cityId, name, category, price, description, lat, long, imageUrl, suggestedFor, notSuggestedFor } = req.body;
       if (!cityId || !name || !category || price === undefined) {
         return res.status(400).json({ error: 'cityId, name, category, and price are required' });
       }
       assertValidTags(suggestedFor, 'suggestedFor');
       assertValidTags(notSuggestedFor, 'notSuggestedFor');
-      const hotel = await hotelService.create({ cityId, name, category, price, suggestedFor, notSuggestedFor });
+      assertOptionalCoords({ lat, long });
+      const hotel = await hotelService.create({ cityId, name, category, price, description, lat, long, imageUrl, suggestedFor, notSuggestedFor });
       res.status(201).json(hotelService.formatResponse(hotel));
     } catch (err) {
       next(err);
@@ -57,6 +59,7 @@ export const hotelController = {
     try {
       assertValidTags(req.body.suggestedFor, 'suggestedFor');
       assertValidTags(req.body.notSuggestedFor, 'notSuggestedFor');
+      assertOptionalCoords(req.body);
       const updated = await hotelService.update(req.params.id, req.body);
       if (!updated) return res.status(404).json({ error: 'Hotel not found' });
       res.json(hotelService.formatResponse(updated));

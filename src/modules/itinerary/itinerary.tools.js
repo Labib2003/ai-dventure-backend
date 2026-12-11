@@ -8,6 +8,38 @@ import { HOTEL_TIERS } from './itinerary.constants.js';
 
 const MAX_CANDIDATES = 5;
 
+const num = (v) => (v === null || v === undefined ? null : Number(v));
+
+/**
+ * The display payload streamed to the UI for a booked slot (SSE `state`
+ * events and the /replace endpoint share it). Carries everything a result
+ * card, its map preview and the PDF need, so the frontend never refetches.
+ * @param {'hotel'|'activity'|'restaurant'} category
+ * @param {object} row - the raw DB row
+ */
+export function toPayload(category, row) {
+  const base = {
+    id: row.id,
+    name: row.name,
+    description: row.description ?? null,
+    imageUrl: row.imageUrl ?? null,
+    lat: num(row.lat),
+    long: num(row.long),
+  };
+  if (category === 'hotel') return { ...base, price: Number(row.price), tier: row.category };
+  if (category === 'activity') {
+    return {
+      ...base,
+      rating: Number(row.rating),
+      attractionCategory: row.category,
+      openingHours: row.openingHours,
+      entryFee: Number(row.entryFee),
+      duration: row.duration,
+    };
+  }
+  return { ...base, rating: Number(row.rating), tier: row.priceTier, openingHours: row.openingHours };
+}
+
 function validTags(tags) {
   return Array.isArray(tags) && tags.length > 0 && tags.every((t) => VISIT_TAGS.includes(t));
 }
@@ -51,8 +83,7 @@ export function makeToolHandlers(ctx) {
       const ranked = rankHotels(tierPool, { primary: tags, secondary: [] }).slice(0, MAX_CANDIDATES);
 
       const candidates = ranked.map((h) => {
-        const payload = { id: h.id, name: h.name, price: Number(h.price) };
-        ctx.candidateCache.set(h.id, { category: 'hotel', payload, raw: h });
+        ctx.candidateCache.set(h.id, { category: 'hotel', payload: toPayload('hotel', h), raw: h });
         return { id: h.id, name: h.name, category: h.category, price: Number(h.price), suggestedFor: h.suggestedFor };
       });
       return { candidates };
@@ -77,8 +108,7 @@ export function makeToolHandlers(ctx) {
       const ranked = rankAttractions(pool, { primary: tags, secondary: [] }).slice(0, MAX_CANDIDATES);
 
       const candidates = ranked.map((a) => {
-        const payload = { id: a.id, name: a.name, rating: Number(a.rating) };
-        ctx.candidateCache.set(a.id, { category: 'activity', payload, raw: a });
+        ctx.candidateCache.set(a.id, { category: 'activity', payload: toPayload('activity', a), raw: a });
         return { id: a.id, name: a.name, category: a.category, rating: Number(a.rating), suggestedFor: a.suggestedFor };
       });
       return { candidates };
@@ -98,8 +128,7 @@ export function makeToolHandlers(ctx) {
       const ranked = rankRestaurants(tierPool, { primary: tags, secondary: [] }).slice(0, MAX_CANDIDATES);
 
       const candidates = ranked.map((r) => {
-        const payload = { id: r.id, name: r.name };
-        ctx.candidateCache.set(r.id, { category: 'restaurant', payload, raw: r });
+        ctx.candidateCache.set(r.id, { category: 'restaurant', payload: toPayload('restaurant', r), raw: r });
         return { id: r.id, name: r.name, priceTier: r.priceTier, rating: Number(r.rating), suggestedFor: r.suggestedFor };
       });
       return { candidates };
